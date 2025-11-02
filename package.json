@@ -1,7 +1,7 @@
 {
-  "name": "gtext-preview",
-  "displayName": "gtext Preview",
-  "description": "Live preview for gtext documents",
+  "name": "gtext",
+  "displayName": "gtext",
+  "description": "gtext language support and rendering",
   "version": "0.1.0",
   "publisher": "genropy",
   "icon": "images/icon.png",
@@ -26,32 +26,31 @@
   "contributes": {
     "commands": [
       {
-        "command": "gtext.preview",
-        "title": "gtext: Open Preview",
-        "icon": "$(open-preview)"
+        "command": "gtext.render",
+        "title": "gtext: Render",
+        "icon": "$(play)"
       },
       {
-        "command": "gtext.previewToSide",
-        "title": "gtext: Open Preview to the Side",
-        "icon": "$(open-preview)"
+        "command": "gtext.startServer",
+        "title": "gtext: Start Server"
       },
       {
         "command": "gtext.stopServer",
-        "title": "gtext: Stop Preview Server"
+        "title": "gtext: Stop Server"
       }
     ],
     "menus": {
       "editor/title": [
         {
           "when": "resourceLangId == gtext",
-          "command": "gtext.previewToSide",
+          "command": "gtext.render",
           "group": "navigation"
         }
       ],
       "editor/context": [
         {
           "when": "resourceLangId == gtext",
-          "command": "gtext.preview",
+          "command": "gtext.render",
           "group": "navigation"
         }
       ]
@@ -82,17 +81,12 @@
       }
     ],
     "configuration": {
-      "title": "gtext Preview",
+      "title": "gtext",
       "properties": {
-        "gtext.preview.port": {
+        "gtext.server.port": {
           "type": "number",
-          "default": 8080,
-          "description": "Port for gtext preview server"
-        },
-        "gtext.preview.autoRefresh": {
-          "type": "boolean",
-          "default": true,
-          "description": "Automatically refresh preview on file changes"
+          "default": 8090,
+          "description": "Port for gtext HTTP server"
         }
       }
     }

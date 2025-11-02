@@ -1,15 +1,18 @@
 import * as vscode from 'vscode';
 import * as path from 'path';
-import { spawn, ChildProcess } from 'child_process';
+import { spawn, ChildProcess, exec } from 'child_process';
+import { promisify } from 'util';
+import * as fs from 'fs';
 import { GtextDiagnostics } from './diagnostics';
+
+const execAsync = promisify(exec);
 
 let serverProcess: ChildProcess | null = null;
 let currentPort: number = 8080;
-let previewPanel: vscode.WebviewPanel | null = null;
 let diagnostics: GtextDiagnostics;
 
 export function activate(context: vscode.ExtensionContext) {
-    console.log('gtext preview extension activated');
+    console.log('gtext extension activated');
 
     // Initialize diagnostics
     diagnostics = new GtextDiagnostics();
@@ -51,14 +54,14 @@ export function activate(context: vscode.ExtensionContext) {
 
     // Register commands
     context.subscriptions.push(
-        vscode.commands.registerCommand('gtext.preview', () => {
-            openPreview(false);
+        vscode.commands.registerCommand('gtext.render', () => {
+            renderFile();
         })
     );
 
     context.subscriptions.push(
-        vscode.commands.registerCommand('gtext.previewToSide', () => {
-            openPreview(true);
+        vscode.commands.registerCommand('gtext.startServer', () => {
+            startServerCommand();
         })
     );
 
@@ -76,7 +79,68 @@ export function activate(context: vscode.ExtensionContext) {
     });
 }
 
-async function openPreview(openToSide: boolean) {
+async function renderFile() {
+    const editor = vscode.window.activeTextEditor;
+
+    if (!editor) {
+        vscode.window.showErrorMessage('No active editor');
+        return;
+    }
+
+    const document = editor.document;
+
+    if (!document.fileName.endsWith('.gtext')) {
+        vscode.window.showErrorMessage('Active file is not a .gtext file');
+        return;
+    }
+
+    // Save the file first if it has unsaved changes
+    if (document.isDirty) {
+        await document.save();
+    }
+
+    const sourceFile = document.fileName;
+    const outputFile = sourceFile.replace(/\.gtext$/, '');
+    const workingDir = path.dirname(sourceFile);
+
+    try {
+        vscode.window.showInformationMessage('Rendering gtext file...');
+
+        // Execute gtext render
+        const { stdout, stderr } = await execAsync(
+            `gtext render "${path.basename(sourceFile)}"`,
+            { cwd: workingDir }
+        );
+
+        if (stderr && !stderr.includes('Rendered')) {
+            console.error('gtext render stderr:', stderr);
+        }
+
+        // Check if output file was created
+        if (fs.existsSync(outputFile)) {
+            // Open the rendered file in editor
+            const doc = await vscode.workspace.openTextDocument(outputFile);
+            await vscode.window.showTextDocument(doc, vscode.ViewColumn.Beside);
+
+            vscode.window.showInformationMessage(`Rendered: ${path.basename(outputFile)}`);
+        } else {
+            vscode.window.showErrorMessage('Output file was not created');
+        }
+    } catch (error: any) {
+        const errorMessage = error.message || String(error);
+
+        if (errorMessage.includes('command not found') || errorMessage.includes('not recognized')) {
+            vscode.window.showErrorMessage(
+                'gtext command not found. Make sure gtext is installed: pip install gtext'
+            );
+        } else {
+            vscode.window.showErrorMessage(`Failed to render: ${errorMessage}`);
+        }
+        console.error('gtext render error:', error);
+    }
+}
+
+async function startServerCommand() {
     const editor = vscode.window.activeTextEditor;
 
     if (!editor) {
@@ -92,53 +156,21 @@ async function openPreview(openToSide: boolean) {
     }
 
     // Get configuration
-    const config = vscode.workspace.getConfiguration('gtext.preview');
-    const port = config.get<number>('port', 8080);
+    const config = vscode.workspace.getConfiguration('gtext.server');
+    const port = config.get<number>('port', 8090);
     currentPort = port;
 
-    // Start server if not running
-    if (!serverProcess) {
-        const started = await startServer(document.fileName, port);
-        if (!started) {
-            return;
-        }
+    if (serverProcess) {
+        vscode.window.showWarningMessage('Server is already running. Stop it first.');
+        return;
     }
 
-    // Create or show preview panel
-    const column = openToSide
-        ? vscode.ViewColumn.Beside
-        : vscode.ViewColumn.Active;
-
-    if (previewPanel) {
-        previewPanel.reveal(column);
-    } else {
-        previewPanel = vscode.window.createWebviewPanel(
-            'gtextPreview',
-            `Preview: ${path.basename(document.fileName)}`,
-            column,
-            {
-                enableScripts: true,
-                retainContextWhenHidden: true
-            }
+    const started = await startServer(document.fileName, port);
+    if (started) {
+        vscode.window.showInformationMessage(
+            `Server started on http://localhost:${port}`
         );
-
-        previewPanel.webview.html = getWebviewContent(currentPort);
-
-        previewPanel.onDidDispose(() => {
-            previewPanel = null;
-        });
     }
-
-    // Update title when document changes
-    const changeListener = vscode.workspace.onDidChangeTextDocument(e => {
-        if (e.document === document && previewPanel) {
-            previewPanel.title = `Preview: ${path.basename(document.fileName)}`;
-        }
-    });
-
-    previewPanel.onDidDispose(() => {
-        changeListener.dispose();
-    });
 }
 
 async function startServer(filePath: string, port: number): Promise<boolean> {
@@ -204,65 +236,10 @@ function stopServer() {
     if (serverProcess) {
         serverProcess.kill();
         serverProcess = null;
-        vscode.window.showInformationMessage('gtext preview server stopped');
+        vscode.window.showInformationMessage('gtext server stopped');
+    } else {
+        vscode.window.showInformationMessage('No server is running');
     }
-
-    if (previewPanel) {
-        previewPanel.dispose();
-        previewPanel = null;
-    }
-}
-
-function getWebviewContent(port: number): string {
-    return `<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>gtext Preview</title>
-    <style>
-        body, html {
-            margin: 0;
-            padding: 0;
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
-        }
-        iframe {
-            width: 100%;
-            height: 100%;
-            border: none;
-        }
-        .loading {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            height: 100vh;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            color: #666;
-        }
-    </style>
-</head>
-<body>
-    <div class="loading" id="loading">Loading preview...</div>
-    <iframe id="preview" style="display: none;" src="http://localhost:${port}"></iframe>
-    <script>
-        const iframe = document.getElementById('preview');
-        const loading = document.getElementById('loading');
-
-        iframe.onload = function() {
-            loading.style.display = 'none';
-            iframe.style.display = 'block';
-        };
-
-        // Show iframe after a short delay even if onload doesn't fire
-        setTimeout(() => {
-            loading.style.display = 'none';
-            iframe.style.display = 'block';
-        }, 1000);
-    </script>
-</body>
-</html>`;
 }
 
 export function deactivate() {
