@@ -1,0 +1,117 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "gtext",
+  "patterns": [
+    {
+      "include": "#include-block"
+    },
+    {
+      "include": "#comments"
+    },
+    {
+      "include": "#markdown"
+    }
+  ],
+  "repository": {
+    "include-block": {
+      "patterns": [
+        {
+          "name": "meta.embedded.block.gtext",
+          "begin": "^(```)(include)\\s*$",
+          "beginCaptures": {
+            "1": {
+              "name": "punctuation.definition.tag.begin.gtext"
+            },
+            "2": {
+              "name": "keyword.control.gtext"
+            }
+          },
+          "end": "^(```)\\s*$",
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.definition.tag.end.gtext"
+            }
+          },
+          "patterns": [
+            {
+              "name": "meta.include.file.gtext",
+              "match": "^([^:]+)$",
+              "captures": {
+                "1": {
+                  "name": "string.unquoted.path.gtext"
+                }
+              }
+            },
+            {
+              "name": "meta.include.cli.gtext",
+              "match": "^(cli):\\s*(.+)$",
+              "captures": {
+                "1": {
+                  "name": "keyword.other.gtext"
+                },
+                "2": {
+                  "name": "string.unquoted.command.gtext"
+                }
+              }
+            },
+            {
+              "name": "meta.include.glob.gtext",
+              "match": "^(glob):\\s*(.+)$",
+              "captures": {
+                "1": {
+                  "name": "keyword.other.gtext"
+                },
+                "2": {
+                  "name": "string.unquoted.pattern.gtext"
+                }
+              }
+            },
+            {
+              "name": "comment.line.gtext",
+              "match": "^#.*$"
+            }
+          ]
+        }
+      ]
+    },
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.block.html.gtext",
+          "begin": "<!--",
+          "end": "-->",
+          "captures": {
+            "0": {
+              "name": "punctuation.definition.comment.gtext"
+            }
+          }
+        }
+      ]
+    },
+    "markdown": {
+      "patterns": [
+        {
+          "name": "markup.heading.gtext",
+          "match": "^#{1,6}\\s+.+$"
+        },
+        {
+          "name": "markup.bold.gtext",
+          "match": "\\*\\*[^*]+\\*\\*"
+        },
+        {
+          "name": "markup.italic.gtext",
+          "match": "\\*[^*]+\\*"
+        },
+        {
+          "name": "markup.inline.raw.gtext",
+          "match": "`[^`]+`"
+        },
+        {
+          "name": "markup.underline.link.gtext",
+          "match": "\\[([^\\]]+)\\]\\(([^)]+)\\)"
+        }
+      ]
+    }
+  },
+  "scopeName": "source.gtext"
+}

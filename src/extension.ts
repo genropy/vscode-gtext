@@ -1,13 +1,53 @@
 import * as vscode from 'vscode';
 import * as path from 'path';
 import { spawn, ChildProcess } from 'child_process';
+import { GtextDiagnostics } from './diagnostics';
 
 let serverProcess: ChildProcess | null = null;
 let currentPort: number = 8080;
 let previewPanel: vscode.WebviewPanel | null = null;
+let diagnostics: GtextDiagnostics;
 
 export function activate(context: vscode.ExtensionContext) {
     console.log('gtext preview extension activated');
+
+    // Initialize diagnostics
+    diagnostics = new GtextDiagnostics();
+    context.subscriptions.push(diagnostics);
+
+    // Analyze open documents
+    vscode.workspace.textDocuments.forEach(doc => {
+        if (doc.fileName.endsWith('.gtext')) {
+            diagnostics.analyze(doc);
+        }
+    });
+
+    // Analyze on document open
+    context.subscriptions.push(
+        vscode.workspace.onDidOpenTextDocument(doc => {
+            if (doc.fileName.endsWith('.gtext')) {
+                diagnostics.analyze(doc);
+            }
+        })
+    );
+
+    // Analyze on document change
+    context.subscriptions.push(
+        vscode.workspace.onDidChangeTextDocument(event => {
+            if (event.document.fileName.endsWith('.gtext')) {
+                diagnostics.analyze(event.document);
+            }
+        })
+    );
+
+    // Clear diagnostics on document close
+    context.subscriptions.push(
+        vscode.workspace.onDidCloseTextDocument(doc => {
+            if (doc.fileName.endsWith('.gtext')) {
+                diagnostics.clear(doc);
+            }
+        })
+    );
 
     // Register commands
     context.subscriptions.push(

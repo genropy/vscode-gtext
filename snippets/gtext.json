@@ -1,0 +1,85 @@
+{
+  "Include File": {
+    "prefix": ["inc", "include"],
+    "body": [
+      "```include",
+      "${1:path/to/file.md}",
+      "```"
+    ],
+    "description": "Include a static file"
+  },
+  "Include CLI Command": {
+    "prefix": ["inccli", "cli"],
+    "body": [
+      "```include",
+      "cli: ${1:command}",
+      "```"
+    ],
+    "description": "Include output from CLI command"
+  },
+  "Include Glob Pattern": {
+    "prefix": ["incglob", "glob"],
+    "body": [
+      "```include",
+      "glob: ${1:pattern/**/*.md}",
+      "```"
+    ],
+    "description": "Include files matching glob pattern"
+  },
+  "Include Mixed": {
+    "prefix": "incmix",
+    "body": [
+      "```include",
+      "${1:header.md}",
+      "cli: ${2:command}",
+      "glob: ${3:pattern/**/*.md}",
+      "${4:footer.md}",
+      "```"
+    ],
+    "description": "Include multiple sources (mixed)"
+  },
+  "Markdown Header": {
+    "prefix": "h1",
+    "body": "# ${1:Title}",
+    "description": "Markdown H1"
+  },
+  "Markdown Header 2": {
+    "prefix": "h2",
+    "body": "## ${1:Title}",
+    "description": "Markdown H2"
+  },
+  "Markdown Header 3": {
+    "prefix": "h3",
+    "body": "### ${1:Title}",
+    "description": "Markdown H3"
+  },
+  "Code Block": {
+    "prefix": "code",
+    "body": [
+      "```${1:language}",
+      "${2:code}",
+      "```"
+    ],
+    "description": "Code block"
+  },
+  "Link": {
+    "prefix": "link",
+    "body": "[${1:text}](${2:url})",
+    "description": "Markdown link"
+  },
+  "Image": {
+    "prefix": "img",
+    "body": "![${1:alt text}](${2:image.png})",
+    "description": "Markdown image"
+  },
+  "Bold": {
+    "prefix": "bold",
+    "body": "**${1:text}**",
+    "description": "Bold text"
+  },
+  "Italic": {
+    "prefix": "italic",
+    "body": "*${1:text}*",
+    "description": "Italic text"
+  }
+}

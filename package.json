@@ -4,10 +4,13 @@
   "description": "Live preview for gtext documents",
   "version": "0.1.0",
   "publisher": "genropy",
+  "icon": "images/icon.png",
   "engines": {
     "vscode": "^1.80.0"
   },
   "categories": [
+    "Programming Languages",
+    "Snippets",
     "Other"
   ],
   "keywords": [
@@ -58,7 +61,24 @@
         "id": "gtext",
         "extensions": [".gtext"],
         "aliases": ["gtext", "Gtext"],
-        "configuration": "./language-configuration.json"
+        "configuration": "./language-configuration.json",
+        "icon": {
+          "light": "./images/gtext-file.png",
+          "dark": "./images/gtext-file.png"
+        }
+      }
+    ],
+    "grammars": [
+      {
+        "language": "gtext",
+        "scopeName": "source.gtext",
+        "path": "./syntaxes/gtext.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "gtext",
+        "path": "./snippets/gtext.json"
       }
     ],
     "configuration": {
