@@ -1,0 +1,99 @@
+{
+  "name": "gtext-preview",
+  "displayName": "gtext Preview",
+  "description": "Live preview for gtext documents",
+  "version": "0.1.0",
+  "publisher": "genropy",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "gtext",
+    "markdown",
+    "preview",
+    "documentation"
+  ],
+  "activationEvents": [
+    "onLanguage:gtext"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "gtext.preview",
+        "title": "gtext: Open Preview",
+        "icon": "$(open-preview)"
+      },
+      {
+        "command": "gtext.previewToSide",
+        "title": "gtext: Open Preview to the Side",
+        "icon": "$(open-preview)"
+      },
+      {
+        "command": "gtext.stopServer",
+        "title": "gtext: Stop Preview Server"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "when": "resourceLangId == gtext",
+          "command": "gtext.previewToSide",
+          "group": "navigation"
+        }
+      ],
+      "editor/context": [
+        {
+          "when": "resourceLangId == gtext",
+          "command": "gtext.preview",
+          "group": "navigation"
+        }
+      ]
+    },
+    "languages": [
+      {
+        "id": "gtext",
+        "extensions": [".gtext"],
+        "aliases": ["gtext", "Gtext"],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "configuration": {
+      "title": "gtext Preview",
+      "properties": {
+        "gtext.preview.port": {
+          "type": "number",
+          "default": 8080,
+          "description": "Port for gtext preview server"
+        },
+        "gtext.preview.autoRefresh": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically refresh preview on file changes"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "lint": "eslint src --ext ts"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/vscode": "^1.80.0",
+    "@typescript-eslint/eslint-plugin": "^6.0.0",
+    "@typescript-eslint/parser": "^6.0.0",
+    "eslint": "^8.0.0",
+    "typescript": "^5.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/genropy/gtext"
+  },
+  "license": "MIT"
+}
